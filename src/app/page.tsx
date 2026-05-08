@@ -33,9 +33,12 @@ export default function HomePage() {
             >
               Explore Products
             </Link>
-            <button className="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium transition-all border border-gray-700">
+            <Link
+              href="#how-it-works"
+              className="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl font-medium transition-all border border-gray-700"
+            >
               How It Works
-            </button>
+            </Link>
           </div>
         </div>
       </section>
@@ -54,6 +57,26 @@ export default function HomePage() {
               <div className="text-xs text-gray-500 mt-1">{stat.label}</div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" className="py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-xl font-semibold text-white text-center mb-10">How It Works</h2>
+          <div className="grid sm:grid-cols-3 gap-6">
+            {[
+              { step: '01', title: 'Write Review', desc: 'Share your experience with any product. Add proof of purchase for higher credibility.' },
+              { step: '02', title: 'AI Analysis', desc: 'Every review is instantly analyzed for ad signals, spam risk, and authenticity using hybrid AI + rule engine.' },
+              { step: '03', title: 'On-chain Proof', desc: 'Reviews are hashed and stored on Polygon. Tamper-proof, publicly verifiable, permanently recorded.' },
+            ].map(item => (
+              <div key={item.step} className="bg-surface-100/50 rounded-2xl border border-gray-800/50 p-6">
+                <div className="text-3xl font-bold text-brand-500/30 font-mono mb-3">{item.step}</div>
+                <h3 className="text-lg font-medium text-white mb-2">{item.title}</h3>
+                <p className="text-sm text-gray-400 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

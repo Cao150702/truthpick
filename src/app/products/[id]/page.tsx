@@ -1,19 +1,37 @@
-import { Navbar, ReviewCard } from '@/components/ui-components';
-import { TrustDashboard } from '@/components/ui-components';
+'use client';
+
+import { Navbar, ReviewCard, TrustDashboard } from '@/components/ui-components';
 import { TrustBadge } from '@/components/trust-components';
+import { WriteReviewForm } from '@/components/write-review-form';
 import { MOCK_PRODUCTS, MOCK_REVIEWS } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
-import { notFound } from 'next/navigation';
+import { useState } from 'react';
+import Link from 'next/link';
 
 interface ProductPageProps {
   params: { id: string };
 }
 
 export default function ProductPage({ params }: ProductPageProps) {
+  const [filter, setFilter] = useState<'all' | 'verified' | 'onchain'>('all');
+
   const product = MOCK_PRODUCTS.find(p => p.id === params.id);
-  if (!product) notFound();
+  if (!product) return null;
 
   const reviews = MOCK_REVIEWS[params.id] ?? [];
+
+  const filtered = filter === 'all'
+    ? reviews
+    : filter === 'verified'
+      ? reviews.filter(r => r.proofType !== 'none')
+      : reviews.filter(r => r.onchainHash !== null);
+
+  // Dynamic stats from actual reviews
+  const authenticCount = reviews.filter(r => r.credibilityScore > 0.5).length;
+  const authenticPct = reviews.length > 0 ? Math.round((authenticCount / reviews.length) * 100) : 0;
+  const avgAdRisk = reviews.length > 0 ? Math.round(reviews.reduce((a, r) => a + r.adProbability, 0) / reviews.length * 100) : 0;
+  const avgSpamRisk = reviews.length > 0 ? Math.round(reviews.reduce((a, r) => a + r.spamRisk, 0) / reviews.length * 100) : 0;
+  const onchainCount = reviews.filter(r => r.onchainHash).length;
 
   return (
     <div className="min-h-screen bg-surface">
@@ -21,6 +39,13 @@ export default function ProductPage({ params }: ProductPageProps) {
 
       <div className="pt-24 pb-16 px-4">
         <div className="max-w-7xl mx-auto">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
+            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <span>/</span>
+            <span className="text-gray-300">{product.name}</span>
+          </div>
+
           {/* Product Header */}
           <div className="bg-surface-100/50 rounded-2xl border border-gray-800/50 p-8 mb-6">
             <div className="flex flex-col md:flex-row items-start justify-between gap-6">
@@ -44,19 +69,24 @@ export default function ProductPage({ params }: ProductPageProps) {
                 </div>
               </div>
 
-              {/* Quick Stats */}
+              {/* Quick Stats - dynamic from review data */}
               <div className="grid grid-cols-2 gap-3 min-w-[280px]">
-                {[
-                  { label: 'Authentic', value: '74%', color: 'text-emerald-400' },
-                  { label: 'Ad Risk', value: '12%', color: 'text-orange-400' },
-                  { label: 'Spam Risk', value: '8%', color: 'text-yellow-400' },
-                  { label: 'On-chain', value: '342', color: 'text-brand-400' },
-                ].map(s => (
-                  <div key={s.label} className="bg-surface/50 rounded-xl p-3 text-center border border-gray-800/30">
-                    <div className={cn('text-lg font-bold font-mono', s.color)}>{s.value}</div>
-                    <div className="text-xs text-gray-500">{s.label}</div>
-                  </div>
-                ))}
+                <div className="bg-surface/50 rounded-xl p-3 text-center border border-gray-800/30">
+                  <div className="text-lg font-bold font-mono text-emerald-400">{authenticPct}%</div>
+                  <div className="text-xs text-gray-500">Authentic</div>
+                </div>
+                <div className="bg-surface/50 rounded-xl p-3 text-center border border-gray-800/30">
+                  <div className={cn('text-lg font-bold font-mono', avgAdRisk <= 20 ? 'text-emerald-400' : avgAdRisk <= 40 ? 'text-yellow-400' : 'text-red-400')}>{avgAdRisk}%</div>
+                  <div className="text-xs text-gray-500">Ad Risk</div>
+                </div>
+                <div className="bg-surface/50 rounded-xl p-3 text-center border border-gray-800/30">
+                  <div className={cn('text-lg font-bold font-mono', avgSpamRisk <= 20 ? 'text-emerald-400' : avgSpamRisk <= 40 ? 'text-yellow-400' : 'text-red-400')}>{avgSpamRisk}%</div>
+                  <div className="text-xs text-gray-500">Spam Risk</div>
+                </div>
+                <div className="bg-surface/50 rounded-xl p-3 text-center border border-gray-800/30">
+                  <div className="text-lg font-bold font-mono text-brand-400">{onchainCount}</div>
+                  <div className="text-xs text-gray-500">On-chain</div>
+                </div>
               </div>
             </div>
           </div>
@@ -65,41 +95,37 @@ export default function ProductPage({ params }: ProductPageProps) {
             {/* Reviews */}
             <div className="lg:col-span-2 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-white">Reviews</h2>
+                <h2 className="text-lg font-semibold text-white">Reviews ({filtered.length})</h2>
                 <div className="flex gap-2">
-                  {['All', 'Verified', 'On-chain'].map((filter, i) => (
+                  {(['all', 'verified', 'onchain'] as const).map(f => (
                     <button
-                      key={filter}
+                      key={f}
+                      onClick={() => setFilter(f)}
                       className={cn(
-                        'px-3 py-1.5 rounded-lg text-xs transition-all',
-                        i === 0
+                        'px-3 py-1.5 rounded-lg text-xs transition-all capitalize',
+                        filter === f
                           ? 'bg-brand-600 text-white'
                           : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                       )}
                     >
-                      {filter}
+                      {f}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {reviews.map(review => (
+              {filtered.map(review => (
                 <ReviewCard key={review.id} review={review} showAnalysis />
               ))}
 
-              {reviews.length === 0 && (
+              {filtered.length === 0 && (
                 <div className="text-center py-12 text-gray-500">
-                  No reviews yet. Be the first to share your experience.
+                  {filter === 'all' ? 'No reviews yet. Be the first to share your experience.' : `No ${filter} reviews found.`}
                 </div>
               )}
 
-              {/* Write Review CTA */}
-              <div className="bg-surface-100/30 rounded-2xl border border-dashed border-gray-700/50 p-6 text-center">
-                <p className="text-sm text-gray-400 mb-3">Share your honest experience</p>
-                <button className="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm transition-all">
-                  Write a Review
-                </button>
-              </div>
+              {/* Write Review */}
+              <WriteReviewForm productId={product.id} productName={product.name} />
             </div>
 
             {/* Trust Dashboard Sidebar */}
