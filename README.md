@@ -1,124 +1,124 @@
 # TruthPick
 
-**Decentralized Trust Layer for Product Reviews**
+**商品评价去中心化信任层**
 
-Rebuilding trust in online recommendations through verifiable reputation and AI-assisted authenticity analysis.
+通过可验证的信誉体系与 AI 辅助真实性分析，重建网络购物的评价可信度。
 
-## The Problem
+## 问题背景
 
-Today's product reviews are broken:
+当今的商品评价体系已经失灵：
 
-- 🚫 **Ads disguised as reviews** — Paid content masquerading as genuine opinions
-- 🚫 **Review farms** — Bots generating fake reviews at scale
-- 🚫 **Deleted criticism** — Platforms removing negative feedback
-- 🚫 **No accountability** — Anonymous reviewers face no consequences
+- 🚫 **广告伪装成评价** — 付费内容冒充真实用户意见
+- 🚫 **刷评工厂** — 机器人批量生成虚假评价
+- 🚫 **差评被删除** — 平台以各种理由屏蔽负面反馈
+- 🚫 **零责任机制** — 匿名评价者无需为虚假内容负责
 
-## The Solution
+## 解决方案
 
-TruthPick creates an **immutable, AI-verified trust layer** for product reviews:
+TruthPick 构建**不可篡改、AI 验证的商品评价信任层**：
 
-- 🔗 **On-chain proof** — Reviews are hashed and stored on Polygon, making them tamper-proof
-- 🤖 **AI authenticity analysis** — Every review is scored for ad probability, spam risk, and authenticity
-- 📊 **Reputation system** — Reviewers build long-term credibility scores
-- 🛡️ **Transparent trust metrics** — See the trust breakdown for every product
+- 🔗 **链上存证** — 评价内容哈希存储于 Polygon，防止篡改
+- 🤖 **AI 真实性分析** — 每条评价经过广告概率、垃圾风险、真实性的综合评分
+- 📊 **信誉体系** — 评价者积累长期可信度分数
+- 🛡️ **透明信任指标** — 展示每件商品的详细信任度拆解
 
-## Architecture
+## 系统架构
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                    Frontend                         │
-│            Next.js 14 + Tailwind CSS                │
+│                     前端                             │
+│             Next.js 14 + Tailwind CSS               │
 ├─────────────────────────────────────────────────────┤
-│                    API Layer                        │
+│                    API 层                            │
 │         ┌──────────┬──────────────┐                │
 │         │  /analyze │  /review     │                │
-│         │ AI + Rules│  On-chain    │                │
+│         │ AI + 规则  │   链上存证   │                │
 │         └──────────┴──────────────┘                │
 ├─────────────────────────────────────────────────────┤
-│                  Services                           │
+│                    服务层                            │
 │  ┌──────────┐  ┌────────────┐  ┌────────────────┐ │
 │  │  OpenAI  │  │  ethers.js │  │   Supabase     │ │
-│  │   GPT-4  │  │  Polygon   │  │   Database     │ │
+│  │   GPT-4  │  │  Polygon   │  │    数据库       │ │
 │  └──────────┘  └────────────┘  └────────────────┘ │
 ├─────────────────────────────────────────────────────┤
-│                  Blockchain                         │
+│                   区块链层                           │
 │              Polygon / Base                         │
 └─────────────────────────────────────────────────────┘
 ```
 
-## AI Analysis Pipeline
+## AI 分析流水线
 
-Every review goes through a **hybrid scoring system**:
+每条评价经过**混合评分系统**三层处理：
 
-### 1. Rule-Based Pre-Screening (Fast / Free)
-- Keyword matching for ad signals (28+ patterns)
-- Regex detection for spam patterns
-- Emotional extreme detection
-- Template detection
-- Content length and specificity scoring
+### 第一层：规则引擎预筛（快速 / 免费）
+- 广告信号关键词匹配（28+ 种模式）
+- 垃圾评价正则检测
+- 情绪极端检测
+- 模板化内容检测
+- 内容长度与具体性评分
 
-### 2. AI Deep Analysis (Semantic / Accurate)
-- GPT-4o-mini analysis of review content
-- Ad probability scoring
-- Authenticity assessment
-- Pros/cons extraction
-- Summary generation
+### 第二层：AI 深度分析（语义 / 精准）
+- GPT-4o-mini 对评价内容进行语义分析
+- 广告概率评分
+- 真实性评估
+- 优缺点提取
+- 摘要生成
 
-### 3. Weighted Merge (40% rules + 60% AI)
+### 第三层：加权合并（规则权重 40% + AI 权重 60%）
 ```typescript
 adProbability = rules.adSignal * 0.4 + ai.adProbability * 0.6
 authenticityScore = rules.credibilityBase * 0.4 + ai.authenticityScore * 0.6
 credibilityScore = authenticityScore - riskPenalty * 0.5
 ```
 
-## Trust Score Calculation
+## 信任评分计算
 
-Product trust scores aggregate multiple signals:
+商品信任评分综合多维信号：
 
-| Factor | Weight |
-|--------|--------|
-| Ad/Sponsored Risk (inverse) | 25% |
-| Spam/Bot Risk (inverse) | 20% |
-| Authentic Review Ratio | 25% |
-| Review Diversity | 15% |
-| Reviewer Credibility | 15% |
+| 因子 | 权重 |
+|------|------|
+| 广告/软文风险（反向） | 25% |
+| 垃圾/机器人风险（反向） | 20% |
+| 真实评价占比 | 25% |
+| 评价多样性 | 15% |
+| 评价者可信度 | 15% |
 
-## On-Chain Proof
+## 链上存证
 
-Review content is hashed using keccak256 and submitted to Polygon:
+评价内容使用 keccak256 哈希后提交至 Polygon：
 
 ```typescript
 const contentHash = ethers.keccak256(ethers.toUtf8Bytes(reviewContent));
-// Submitted to TruthPick smart contract
+// 提交至 TruthPick 智能合约
 ```
 
-This ensures:
-- Reviews cannot be silently modified
-- Platform cannot delete content
-- Publicly verifiable on Polygonscan
+这确保了：
+- 评价内容无法被悄悄修改
+- 平台无法删除评价内容
+- 可在 Polygonscan 上公开验证
 
-## Tech Stack
+## 技术栈
 
-- **Frontend**: Next.js 14 (App Router), Tailwind CSS, shadcn/ui
-- **Backend**: Next.js API Routes, Supabase
-- **AI**: OpenAI GPT-4o-mini, Zod validation
-- **Web3**: ethers.js, Polygon
-- **Storage**: Supabase Storage, IPFS (planned)
+- **前端**：Next.js 14（App Router）、Tailwind CSS、shadcn/ui
+- **后端**：Next.js API Routes、Supabase
+- **AI**：OpenAI GPT-4o-mini、Zod 数据校验
+- **Web3**：ethers.js、Polygon
+- **存储**：Supabase Storage、IPFS（规划中）
 
-## Pages
+## 页面
 
-- **Home** — Trending red flags, AI trust picks, hot products
-- **Product Detail** — Trust dashboard, AI analysis, review list
-- **User Profile** — Reputation badge, credibility trend, review history
+- **首页** — 热门风险预警、AI 精选可信商品、热门商品
+- **商品详情** — 信任仪表盘、AI 分析结果、评价列表
+- **用户主页** — 信誉徽章、可信度趋势、评价历史
 
-## Future Roadmap
+## 未来路线图
 
-1. Video review on-chain proof
-2. Purchase receipt verification
-3. Review NFTs (ERC-721)
-4. Decentralized reputation protocol
-5. AI anti-bot relationship graph
+1. 视频评价链上存证
+2. 购买凭证验证
+3. 评价 NFT（ERC-721）
+4. 去中心化信誉协议
+5. AI 反机器人关系图谱
 
-## License
+## 开源协议
 
 MIT
