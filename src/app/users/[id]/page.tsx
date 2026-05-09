@@ -24,6 +24,7 @@ export default function UserPage({ params }: UserPageProps) {
     : 0;
   const onchainReviews = allReviews.filter(r => r.onchainHash).length;
   const fakeFlags = allReviews.filter(r => r.credibilityScore < 0.3).length;
+  const reputationTrend = [90, 100, 105, 115, 120, 130, 135, 145, 150, 155, 160, user.reputationScore];
 
   return (
     <div className="min-h-screen bg-surface">
@@ -58,7 +59,7 @@ export default function UserPage({ params }: UserPageProps) {
           {/* Stats Grid - enriched */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             <div className="bg-surface-100/50 rounded-xl border border-gray-800/50 p-4 text-center">
-              <div className="text-lg font-bold text-white font-mono">{user.reputationScore}/100</div>
+              <div className="text-lg font-bold text-white font-mono">{user.reputationScore}</div>
               <div className="text-xs text-gray-500 mt-1">Reputation</div>
             </div>
             <div className="bg-surface-100/50 rounded-xl border border-gray-800/50 p-4 text-center">
@@ -81,14 +82,14 @@ export default function UserPage({ params }: UserPageProps) {
           <div className="bg-surface-100/50 rounded-2xl border border-gray-800/50 p-6 mb-6">
             <h2 className="text-sm font-medium text-white mb-4">Credibility Trend</h2>
             <div className="flex items-end gap-1 h-24">
-              {[65, 70, 68, 75, 80, 78, 85, 82, 88, 85, 90, user.reputationScore].map((v, i) => (
+              {reputationTrend.map((v, i) => (
                 <div key={i} className="flex-1 flex flex-col justify-end">
                   <div
                     className={cn(
                       'rounded-t-sm transition-all',
                       i === 11 ? 'bg-brand-400' : 'bg-gray-700'
                     )}
-                    style={{ height: `${v}%` }}
+                    style={{ height: `${Math.min(100, Math.round((v / 300) * 100))}%` }}
                   />
                 </div>
               ))}
@@ -156,7 +157,7 @@ export default function UserPage({ params }: UserPageProps) {
               {[
                 { name: 'Early Adopter', desc: 'Joined in first year', unlocked: true },
                 { name: 'On-chain Pioneer', desc: '3+ on-chain reviews', unlocked: onchainReviews >= 3 },
-                { name: 'Trusted Voice', desc: '85+ reputation', unlocked: user.reputationScore >= 85 },
+                { name: 'Trusted Voice', desc: '151+ reputation', unlocked: user.reputationScore >= 151 },
                 { name: 'Verified Buyer', desc: 'Purchase proof attached', unlocked: allReviews.some(r => r.proofType === 'purchase') },
                 { name: 'Consistent', desc: '10+ reviews', unlocked: allReviews.length >= 10 },
                 { name: 'No Flags', desc: 'Zero fake detections', unlocked: fakeFlags === 0 },

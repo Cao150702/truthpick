@@ -1,4 +1,11 @@
-import type { AIAnalysis } from '@/types';
+import {
+  REPUTATION_EVENT_DELTAS,
+  REPUTATION_INITIAL_SCORE,
+  REPUTATION_THRESHOLDS,
+  type AIAnalysis,
+  type ReputationEvent,
+  type ReputationLevel,
+} from '@/types';
 
 // Rule-based pre-screening before expensive AI analysis
 // Returns scores 0-1 for each signal
@@ -112,4 +119,63 @@ export function calculateCredibilityScore(analysis: AIAnalysis): number {
   const riskPenalty = (analysis.adProbability * 0.35 + analysis.spamRisk * 0.35 + (analysis.isTemplated ? 0.3 : 0));
   const credibility = Math.max(0, Math.min(1, analysis.authenticityScore - riskPenalty * 0.5));
   return Math.round(credibility * 100) / 100;
+}
+
+export function calculateReputationScore(
+  events: ReputationEvent[],
+  initialScore = REPUTATION_INITIAL_SCORE
+): number {
+  const score = events.reduce((total, event) => {
+    const count = event.count ?? 1;
+    return total + REPUTATION_EVENT_DELTAS[event.type] * count;
+  }, initialScore);
+
+  return Math.max(0, score);
+}
+
+export function getReputationLevel(score: number): ReputationLevel {
+  if (score >= REPUTATION_THRESHOLDS.expert.min) return 'expert';
+  if (score >= REPUTATION_THRESHOLDS.trusted.min) return 'trusted';
+  if (score >= REPUTATION_THRESHOLDS.standard.min) return 'standard';
+  return 'newbie';
+}
+
+export function getReviewWeight(reputationScore: number): number {
+  return REPUTATION_THRESHOLDS[getReputationLevel(reputationScore)].weight;
+}
+
+export function buildReputationEventsForReview(input: {
+  proofType: 'none' | 'purchase' | 'photo' | 'video';
+  analysis: AIAnalysis;
+  helpfulMarks?: number;
+  confirmedAdReport?: boolean;
+  duplicateReviewBurst?: boolean;
+}): ReputationEvent[] {
+  const events: ReputationEvent[] = [];
+
+  if (input.helpfulMarks) {
+    events.push({ type: 'helpful_mark', count: input.helpfulMarks });
+  }
+
+  if (input.proofType === 'purchase') {
+    events.push({ type: 'purchase_proof_attached' });
+  }
+
+  if (input.analysis.authenticityScore > 0.8) {
+    events.push({ type: 'ai_trust_passed' });
+  }
+
+  if (input.analysis.authenticityScore < 0.3) {
+    events.push({ type: 'ai_low_trust' });
+  }
+
+  if (input.confirmedAdReport) {
+    events.push({ type: 'confirmed_ad_report' });
+  }
+
+  if (input.duplicateReviewBurst) {
+    events.push({ type: 'burst_duplicate_review' });
+  }
+
+  return events;
 }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { getOpenAI, ReviewInputSchema } from '@/lib/openai';
+import { ReviewInputSchema } from '@/lib/openai';
 import type { ReviewInput } from '@/types';
 import type { AIAnalysis } from '@/types';
 

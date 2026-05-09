@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { cn, formatAddress, formatScore, timeAgo } from '@/lib/utils';
 import { TrustBadge, AIAnalysisPanel, ReputationBadge } from './trust-components';
 import { MOCK_PRODUCTS, MOCK_REVIEWS, MOCK_TRUST_BREAKDOWN, MOCK_TRENDING_REVIEWS, MOCK_TRUST_RECOMMENDATIONS, MOCK_TOP_USERS } from '@/lib/mock-data';
+import { getReputationLevel } from '@/lib/scoring';
 import type { Product, Review } from '@/types';
 import Link from 'next/link';
 
@@ -107,7 +108,7 @@ export function ReviewCard({ review, showAnalysis = false }: { review: Review; s
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-white">{review.userName}</span>
-              <ReputationBadge level={review.userReputation >= 85 ? 'diamond' : review.userReputation >= 60 ? 'gold' : review.userReputation >= 30 ? 'silver' : 'bronze'} score={review.userReputation} />
+              <ReputationBadge level={getReputationLevel(review.userReputation)} score={review.userReputation} />
             </div>
             <span className="text-xs text-gray-500">{timeAgo(review.createdAt)}</span>
           </div>

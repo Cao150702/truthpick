@@ -153,13 +153,13 @@ interface ReputationBadgeProps {
 
 export function ReputationBadge({ level, score }: ReputationBadgeProps) {
   const config: Record<string, { color: string; bg: string }> = {
-    bronze: { color: 'text-amber-400', bg: 'bg-amber-400/10 border-amber-400/30' },
-    silver: { color: 'text-gray-300', bg: 'bg-gray-300/10 border-gray-300/30' },
-    gold: { color: 'text-yellow-400', bg: 'bg-yellow-400/10 border-yellow-400/30' },
-    diamond: { color: 'text-cyan-300', bg: 'bg-cyan-300/10 border-cyan-300/30' },
+    newbie: { color: 'text-slate-300', bg: 'bg-slate-300/10 border-slate-300/30' },
+    standard: { color: 'text-gray-300', bg: 'bg-gray-300/10 border-gray-300/30' },
+    trusted: { color: 'text-emerald-300', bg: 'bg-emerald-300/10 border-emerald-300/30' },
+    expert: { color: 'text-cyan-300', bg: 'bg-cyan-300/10 border-cyan-300/30' },
   };
 
-  const c = config[level] ?? config.bronze;
+  const c = config[level] ?? config.newbie;
 
   return (
     <span className={cn('text-xs px-2 py-0.5 rounded-full border font-medium', c.color, c.bg)}>

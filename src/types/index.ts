@@ -1,10 +1,26 @@
+export type ReputationLevel = 'newbie' | 'standard' | 'trusted' | 'expert';
+
+export type ReputationEventType =
+  | 'helpful_mark'
+  | 'purchase_proof_attached'
+  | 'ai_trust_passed'
+  | 'account_age_90_days'
+  | 'confirmed_ad_report'
+  | 'burst_duplicate_review'
+  | 'ai_low_trust';
+
+export interface ReputationEvent {
+  type: ReputationEventType;
+  count?: number;
+}
+
 export interface User {
   id: string;
   walletAddress: string;
   nickname: string;
   avatar: string;
   reputationScore: number;
-  verifiedLevel: 'bronze' | 'silver' | 'gold' | 'diamond';
+  verifiedLevel: ReputationLevel;
   createdAt: string;
 }
 
@@ -70,11 +86,21 @@ export interface ReviewInput {
   walletAddress?: string;
 }
 
-export type ReputationLevel = 'bronze' | 'silver' | 'gold' | 'diamond';
+export const REPUTATION_INITIAL_SCORE = 100;
 
-export const REPUTATION_THRESHOLDS: Record<ReputationLevel, { min: number; label: string; color: string }> = {
-  bronze: { min: 0, label: 'Bronze', color: '#CD7F32' },
-  silver: { min: 30, label: 'Silver', color: '#C0C0C0' },
-  gold: { min: 60, label: 'Gold', color: '#FFD700' },
-  diamond: { min: 85, label: 'Diamond', color: '#B9F2FF' },
+export const REPUTATION_EVENT_DELTAS: Record<ReputationEventType, number> = {
+  helpful_mark: 5,
+  purchase_proof_attached: 15,
+  ai_trust_passed: 10,
+  account_age_90_days: 20,
+  confirmed_ad_report: -30,
+  burst_duplicate_review: -20,
+  ai_low_trust: -15,
+};
+
+export const REPUTATION_THRESHOLDS: Record<ReputationLevel, { min: number; label: string; weight: number; badge: string; color: string }> = {
+  newbie: { min: 0, label: '新手', weight: 0.5, badge: 'NEWBIE', color: '#94A3B8' },
+  standard: { min: 61, label: '普通', weight: 1, badge: 'STANDARD', color: '#C0C0C0' },
+  trusted: { min: 151, label: '可信', weight: 1.5, badge: '认证用户', color: '#22C55E' },
+  expert: { min: 300, label: '专家', weight: 1.5, badge: 'EXPERT', color: '#B9F2FF' },
 };
